@@ -6,6 +6,20 @@
  },
  "editions": [
   {
+   "id": "2026-W48",
+   "kind": "weekly",
+   "date": "2026-11-29",
+   "title": "The week of the full explanation",
+   "rev": "069f8163ac"
+  },
+  {
+   "id": "2026-11-29",
+   "kind": "daily",
+   "date": "2026-11-29",
+   "title": "A tucked-in arm and a 134 landslide",
+   "rev": "dac9c5802e"
+  },
+  {
    "id": "2026-11-27",
    "kind": "daily",
    "date": "2026-11-27",
