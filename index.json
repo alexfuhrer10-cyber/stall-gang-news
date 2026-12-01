@@ -6,6 +6,13 @@
  },
  "editions": [
   {
+   "id": "2026-12-01",
+   "kind": "daily",
+   "date": "2026-12-01",
+   "title": "A €420,000 joke and no quorum",
+   "rev": "7115d2ed41"
+  },
+  {
    "id": "2026-W48",
    "kind": "weekly",
    "date": "2026-11-29",
