@@ -6,6 +6,13 @@
  },
  "editions": [
   {
+   "id": "2026-12-02",
+   "kind": "daily",
+   "date": "2026-12-02",
+   "title": "A locked ballpark and a 72-beer plane",
+   "rev": "3da55694c3"
+  },
+  {
    "id": "2026-12-01",
    "kind": "daily",
    "date": "2026-12-01",
