@@ -6,6 +6,13 @@
  },
  "editions": [
   {
+   "id": "2026-12-03",
+   "kind": "daily",
+   "date": "2026-12-03",
+   "title": "Do not ignore this. A lion has a date",
+   "rev": "92d5840abb"
+  },
+  {
    "id": "2026-12-02",
    "kind": "daily",
    "date": "2026-12-02",
