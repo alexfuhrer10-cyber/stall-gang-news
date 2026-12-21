@@ -1,0 +1,22 @@
+# Design and build research
+
+This folder is a research knowledge base extracted from public creator videos.
+
+Start with AGENTS.md, then data/methods.json.
+A recurring source check is AUDIT.md.
+The browser opens on the methods: index.html.
+
+For a practical question, cite the method id, the method name, the build line, the check when it is not empty, the source entry ids, the creator, and source_url.
+If disagrees_with is not empty, cite those method ids too and keep both figures. Do not pick a winner.
+The build line and the check are copied from sentences already in the method detail. Do not add a step the detail does not contain.
+
+Canonical methods: data/methods.json
+Canonical archive: data/entries.json
+Also available: methods.json, methods.csv, methods.md, entries.json, entries.csv, entries.md, data/videos.json, data/catalog.json
+Schema: SCHEMA.md
+Human overview: README.md
+
+Check evidence before treating a note as watched. `read`, `caption`, and `transcript` were not frame-checked.
+Caption and transcript notes stay in the archive. They are not methods until the source is watched or fully read.
+Do not invent tools, numbers, or URLs that are not in an entry or catalog.
+Claims stay labeled as claims.
