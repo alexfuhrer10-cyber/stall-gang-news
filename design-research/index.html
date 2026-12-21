@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design and build research</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%231f4d3a'/></svg>">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f4ef;
+      --ink: #1c1a17;
+      --muted: #5e584f;
+      --line: #ddd6c8;
+      --card: #fffdf8;
+      --accent: #1f4d3a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 16px/1.45 "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+    h1 { font-size: 32px; line-height: 1.15; margin: 0 0 8px; }
+    p { margin: 0 0 12px; }
+    .muted { color: var(--muted); }
+    .links { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 16px 0 22px; }
+    a { color: var(--accent); }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 12px; }
+    input, select {
+      font: inherit;
+      border: 1px solid var(--line);
+      background: white;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    input { flex: 1; min-width: 220px; }
+    table { width: 100%; border-collapse: collapse; background: var(--card); }
+    th, td { text-align: left; vertical-align: top; padding: 10px 8px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+    th { font-size: 13px; letter-spacing: 0.02em; color: var(--muted); font-weight: 600; }
+    td.name { width: 18%; font-weight: 600; }
+    td.detail { width: 46%; }
+    td.meta { width: 12%; min-width: 7.5rem; overflow-wrap: normal; }
+    td.source { white-space: nowrap; overflow-wrap: normal; }
+    .id { display: block; color: var(--muted); font-weight: 400; font-size: 12px; white-space: nowrap; }
+    .clash { margin-top: 8px; }
+    .clash-figures { margin: 6px 0 0; }
+    .clash-other { margin-top: 8px; }
+    .clash-other button {
+      font: inherit;
+      color: var(--accent);
+      background: none;
+      border: 0;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+      text-decoration: underline;
+      overflow-wrap: anywhere;
+    }
+    .clash-rule { display: block; margin-top: 2px; }
+    .check { margin-top: 6px; }
+    @media (max-width: 720px) {
+      table, thead, tbody, th, td, tr { display: block; width: auto; }
+      thead { display: none; }
+      tr { border-bottom: 1px solid var(--line); padding: 10px 0; }
+      td { border: 0; padding: 2px 0; width: auto; }
+      td.name, td.detail, td.meta { width: auto; min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Design and build research</h1>
+    <p class="muted" id="summary">Notes from public creator videos and source pages. Watched notes were checked against the video. Caption, transcript, and read notes were not frame-checked.</p>
+    <div class="links">
+      <a href="methods.json">methods.json</a>
+      <a href="methods.csv">methods.csv</a>
+      <a href="methods.md">methods.md</a>
+      <a href="entries.json">entries.json</a>
+      <a href="entries.csv">entries.csv</a>
+      <a href="entries.md">entries.md</a>
+      <a href="data/videos.json">videos.json</a>
+      <a href="data/catalog.json">catalog.json</a>
+      <a href="AGENTS.md">AGENTS.md</a>
+      <a href="SCHEMA.md">SCHEMA.md</a>
+      <a href="README.md">README.md</a>
+    </div>
+    <div class="controls">
+      <input id="q" type="search" placeholder="Search a method, tool, font, or effect">
+      <select id="view"><option value="methods">Methods</option><option value="archive">All notes</option></select>
+      <select id="job"><option value="">All jobs</option></select>
+      <select id="use"><option value="">All uses</option></select>
+      <select id="category"><option value="">All categories</option></select>
+      <select id="creator"><option value="">All creators</option></select>
+      <select id="evidence"><option value="">All evidence</option></select>
+      <select id="disagree"><option value="">All methods</option><option value="yes">Disagreements only</option></select>
+    </div>
+    <p id="count" class="muted">Loading entries…</p>
+    <table>
+      <thead>
+        <tr><th>Entry</th><th>What to do</th><th>Category</th><th>Creator</th><th>Source</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </main>
+  <script>
+    const q = document.getElementById("q");
+    const view = document.getElementById("view");
+    const job = document.getElementById("job");
+    const use = document.getElementById("use");
+    const category = document.getElementById("category");
+    const creator = document.getElementById("creator");
+    const evidence = document.getElementById("evidence");
+    const disagree = document.getElementById("disagree");
+    const rows = document.getElementById("rows");
+    const count = document.getElementById("count");
+    let methods = [];
+    let entries = [];
+    let openedId = "";
+
+    function activeRows() {
+      return view.value === "archive" ? entries : methods;
+    }
+
+    function fillSelect(select, values, blank) {
+      const current = select.value;
+      select.replaceChildren();
+      const first = document.createElement("option");
+      first.value = "";
+      first.textContent = blank;
+      select.append(first);
+      for (const value of values) {
+        const opt = document.createElement("option");
+        opt.value = value;
+        opt.textContent = value;
+        select.append(opt);
+      }
+      select.value = values.includes(current) ? current : "";
+    }
+
+    function refreshFilters() {
+      const rowsNow = activeRows();
+      const jobs = view.value === "methods" ? [...new Set(rowsNow.map((e) => e.job).filter(Boolean))].sort() : [];
+      fillSelect(job, jobs, "All jobs");
+      job.hidden = view.value !== "methods";
+      const uses = view.value === "methods" ? [...new Set(rowsNow.map((e) => e.use).filter(Boolean))].sort() : [];
+      fillSelect(use, uses, "All uses");
+      use.hidden = view.value !== "methods";
+      fillSelect(category, [...new Set(rowsNow.map((e) => e.category))].sort(), "All categories");
+      fillSelect(creator, [...new Set(rowsNow.map((e) => e.creator))].sort(), "All creators");
+      fillSelect(evidence, [...new Set(rowsNow.map((e) => e.evidence))].sort(), "All evidence");
+      disagree.hidden = view.value !== "methods";
+    }
+
+    function disagreementSentences(detail) {
+      const sentences = detail.split(/(?<=\.)\s+/);
+      const kept = [];
+      for (let i = 0; i < sentences.length; i++) {
+        const sentence = sentences[i];
+        const low = sentence.toLowerCase();
+        const instruction = low.includes("picture wins") || low.includes("the edit is right") || low.includes("leave a number out") || low.includes("only the conflicts");
+        if (instruction) continue;
+        const records = low.includes("disagree") || low.includes("both stay") || low.includes("both sides stay") || low.includes("both figures stay") || low.includes("minimums differ") || low.includes("upper limits differ") || low.includes("two watched values");
+        if (!records) continue;
+        if (i > 0 && sentences[i - 1].length < 220) kept.push(sentences[i - 1]);
+        kept.push(sentence);
+      }
+      return [...new Set(kept)];
+    }
+
+    function openMethod(id) {
+      view.value = "methods";
+      openedId = id;
+      q.value = "";
+      job.value = "";
+      use.value = "";
+      category.value = "";
+      creator.value = "";
+      evidence.value = "";
+      disagree.value = "";
+      refreshFilters();
+      render();
+      history.replaceState(null, "", "#" + id);
+      const row = rows.querySelector("tr");
+      if (row) row.scrollIntoView({ block: "start" });
+    }
+
+    function clearOpened() {
+      openedId = "";
+    }
+
+    function render() {
+      const query = q.value.trim().toLowerCase();
+      const task = job.value;
+      const purpose = use.value;
+      const cat = category.value;
+      const who = creator.value;
+      const proof = evidence.value;
+      const onlyDisagree = disagree.value === "yes";
+      const sourceRows = activeRows();
+      const shown = sourceRows.filter((e) => {
+        if (view.value === "methods" && openedId && e.id !== openedId) return false;
+        if (view.value === "methods" && task && e.job !== task) return false;
+        if (view.value === "methods" && purpose && e.use !== purpose) return false;
+        if (cat && e.category !== cat) return false;
+        if (who && e.creator !== who) return false;
+        if (proof && e.evidence !== proof) return false;
+        if (view.value === "methods" && onlyDisagree && !e.records_disagreement) return false;
+        if (!query) return true;
+        const hay = [e.id, e.name, e.detail, e.category, e.creator, e.evidence, e.do, e.build, e.check, e.job, e.use, e.limit, (e.entry_ids || []).join(" "), (e.disagrees_with || []).join(" ")].join(" ").toLowerCase();
+        return hay.includes(query);
+      });
+      const noun = view.value === "archive" ? "notes" : "methods";
+      const jobNote = view.value === "methods" && task ? " · " + task : "";
+      count.textContent = shown.length + " of " + sourceRows.length + " " + noun + jobNote;
+      rows.replaceChildren(...shown.map((e) => {
+        const tr = document.createElement("tr");
+        const name = document.createElement("td");
+        name.className = "name";
+        const label = document.createElement("span");
+        label.textContent = e.name;
+        const id = document.createElement("span");
+        id.className = "id";
+        id.textContent = e.id + " · " + e.date;
+        name.append(label, id);
+        const detail = document.createElement("td");
+        detail.className = "detail";
+        if (view.value === "methods") {
+          const action = document.createElement("strong");
+          action.textContent = e.build || e.do;
+          detail.append(action);
+          if (e.build && e.build !== e.do) {
+            const source = document.createElement("div");
+            source.className = "muted";
+            source.textContent = "Source sentence: " + e.do;
+            detail.append(source);
+          }
+          if (e.check) {
+            const check = document.createElement("div");
+            check.className = "check";
+            check.textContent = "Check: " + e.check;
+            detail.append(check);
+          }
+          const rest = document.createElement("div");
+          const remainder = e.detail.startsWith(e.do) ? e.detail.slice(e.do.length).trim() : e.detail;
+          rest.textContent = remainder;
+          const limit = document.createElement("div");
+          limit.className = "muted";
+          limit.textContent = e.limit + " Entries: " + e.entry_ids.join(", ") + (e.supersedes.length ? ". Supersedes: " + e.supersedes.join(", ") : "");
+          detail.append(rest, limit);
+          if (e.records_disagreement) {
+            const clash = document.createElement("div");
+            clash.className = "clash";
+            const figures = disagreementSentences(e.detail);
+            if (figures.length) {
+              const kept = document.createElement("div");
+              kept.className = "clash-figures";
+              kept.textContent = figures.join(" ");
+              clash.append(kept);
+            }
+            if (e.disagrees_with && e.disagrees_with.length) {
+              for (const otherId of e.disagrees_with) {
+                const other = methods.find((item) => item.id === otherId);
+                const block = document.createElement("div");
+                block.className = "clash-other";
+                const button = document.createElement("button");
+                button.type = "button";
+                button.textContent = "Open " + otherId + (other ? " · " + other.name : "");
+                button.addEventListener("click", () => openMethod(otherId));
+                block.append(button);
+                if (other) {
+                  const rule = document.createElement("span");
+                  rule.className = "clash-rule muted";
+                  rule.textContent = other.detail;
+                  block.append(rule);
+                }
+                clash.append(block);
+              }
+            } else {
+              const note = document.createElement("div");
+              note.className = "muted";
+              note.textContent = "This method records a disagreement. The other figure is on this method.";
+              clash.append(note);
+            }
+            detail.append(clash);
+          }
+        } else {
+          detail.textContent = e.detail;
+        }
+        const categoryCell = document.createElement("td");
+        categoryCell.className = "meta";
+        categoryCell.textContent = view.value === "methods" ? e.job + " · " + e.category : e.category;
+        const creatorCell = document.createElement("td");
+        creatorCell.className = "meta";
+        creatorCell.textContent = e.creator + " · " + e.evidence;
+        const source = document.createElement("td");
+        source.className = "source";
+        const a = document.createElement("a");
+        a.href = e.source_url;
+        a.textContent = "Open source";
+        a.rel = "noopener noreferrer";
+        source.append(a);
+        tr.append(name, detail, categoryCell, creatorCell, source);
+        return tr;
+      }));
+    }
+
+    Promise.all([
+      fetch("methods.json").then((r) => r.json()),
+      fetch("entries.json").then((r) => r.json()),
+    ])
+      .then(([methodData, entryData]) => {
+        methods = methodData.methods;
+        entries = entryData.entries;
+        document.getElementById("summary").textContent = methods.length + " methods drawn from " + entries.length + " notes. The methods view leaves caption and transcript notes in the archive. Watched notes were checked against the video. Read notes were not frame-checked.";
+        refreshFilters();
+        render();
+        const wanted = location.hash.replace("#", "");
+        if (/^m\d+$/.test(wanted) && methods.some((item) => item.id === wanted)) openMethod(wanted);
+      })
+      .catch(() => {
+        count.textContent = "Could not load the methods or the archive.";
+      });
+
+    q.addEventListener("input", () => { clearOpened(); render(); });
+    view.addEventListener("change", () => { clearOpened(); refreshFilters(); render(); });
+    job.addEventListener("change", () => { clearOpened(); render(); });
+    use.addEventListener("change", () => { clearOpened(); render(); });
+    category.addEventListener("change", () => { clearOpened(); render(); });
+    creator.addEventListener("change", () => { clearOpened(); render(); });
+    evidence.addEventListener("change", () => { clearOpened(); render(); });
+    disagree.addEventListener("change", () => { clearOpened(); render(); });
+    window.addEventListener("hashchange", () => {
+      const wanted = location.hash.replace("#", "");
+      if (/^m\d+$/.test(wanted) && methods.some((item) => item.id === wanted)) openMethod(wanted);
+    });
+  </script>
+</body>
+</html>
